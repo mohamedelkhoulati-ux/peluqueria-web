@@ -163,6 +163,27 @@ select:disabled {
     width: 100%;
 }
 
+#mensaje {
+    margin-top: 20px;
+    text-align: center;
+    white-space: pre-line;
+    line-height: 1.7;
+}
+
+.confirmacion {
+    background: #f1f7f0;
+    border: 1px solid #c8dfc5;
+    border-radius: 8px;
+    padding: 18px;
+    color: #286b35;
+}
+
+.confirmacion strong {
+    display: block;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
 footer {
     background: #292824;
     color: white;
@@ -205,6 +226,7 @@ footer p {
 
 <header>
     <div class="logo">PELUQUERÍA</div>
+
     <nav>
         <a href="#inicio">Inicio</a>
         <a href="#servicios">Servicio</a>
@@ -215,20 +237,26 @@ footer p {
 <div class="hero" id="inicio">
     <div class="hero-content">
         <h1>Tu estilo, nuestra pasión.</h1>
+
         <p>
             Disfruta de una experiencia única.
             Cuidamos cada detalle para que luzcas tu mejor versión.
         </p>
+
         <a href="#reservar" class="btn">RESERVAR CITA</a>
     </div>
 </div>
 
 <section id="servicios">
     <h2 class="section-title">Nuestro servicio</h2>
-    <p class="subtitle">Calidad y atención personalizada.</p>
+
+    <p class="subtitle">
+        Calidad y atención personalizada.
+    </p>
 
     <div class="service">
         <h3>Corte de pelo</h3>
+
         <p>
             Un corte adaptado a tu estilo,
             con atención profesional y personalizada.
@@ -237,7 +265,9 @@ footer p {
 </section>
 
 <section class="booking" id="reservar">
+
     <h2 class="section-title">Reserva tu cita</h2>
+
     <p class="subtitle">
         Elige el día y la hora que prefieras.
     </p>
@@ -248,6 +278,7 @@ footer p {
 
             <div class="form-group">
                 <label for="nombre">Nombre completo</label>
+
                 <input
                     type="text"
                     id="nombre"
@@ -259,6 +290,7 @@ footer p {
 
             <div class="form-group">
                 <label for="telefono">Teléfono</label>
+
                 <input
                     type="tel"
                     id="telefono"
@@ -270,13 +302,20 @@ footer p {
 
             <div class="form-group">
                 <label for="fecha">Fecha de la cita</label>
-                <input type="date" id="fecha" required>
+
+                <input
+                    type="date"
+                    id="fecha"
+                    required>
             </div>
 
             <div class="form-group">
                 <label for="hora">Hora de la cita</label>
+
                 <select id="hora" required disabled>
-                    <option value="">Primero selecciona una fecha</option>
+                    <option value="">
+                        Primero selecciona una fecha
+                    </option>
                 </select>
             </div>
 
@@ -286,10 +325,7 @@ footer p {
 
         </form>
 
-        <p id="mensaje" role="status"
-           aria-live="polite"
-           style="margin-top:20px;text-align:center;">
-        </p>
+        <div id="mensaje" role="status" aria-live="polite"></div>
 
     </div>
 </section>
@@ -303,84 +339,139 @@ footer p {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://amvwpqnuexaqdihtoavj.supabase.co";
 
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtdndwcW51ZXhhcWRpaHRvYXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyOTI5NDksImV4cCI6MjExMzg2ODk0OX0.tYsBWxbl5w7bc4BFcGoceAJmPSREuSIfkIhIKgYprXU";
+// =====================================
+// CONEXIÓN SUPABASE
+// =====================================
+
+const SUPABASE_URL =
+"https://amvwpqnuexaqdihtoavj.supabase.co";
+
+const SUPABASE_KEY =
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFtdndwcW51ZXhhcWRpaHRvYXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyOTI5NDksImV4cCI6MjExMzg2ODk0OX0.tYsBWxbl5w7bc4BFcGoceAJmPSREuSIfkIhIKgYprXU";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
+// =====================================
+// ELEMENTOS DE LA PÁGINA
+// =====================================
+
 const fecha = document.getElementById("fecha");
 const hora = document.getElementById("hora");
+
 const formulario = document.getElementById("bookingForm");
+
 const mensaje = document.getElementById("mensaje");
+
 const boton = formulario.querySelector("button");
 
+// =====================================
+// FECHA LOCAL
+// =====================================
+
 function fechaLocal() {
+
     const ahora = new Date();
 
     return new Date(
-        ahora.getTime() - ahora.getTimezoneOffset() * 60000
+        ahora.getTime() -
+        ahora.getTimezoneOffset() * 60000
     ).toISOString().split("T")[0];
+
 }
 
 fecha.min = fechaLocal();
 
+// =====================================
+// MENSAJES
+// =====================================
+
 function mostrarMensaje(texto, color) {
+
+    mensaje.className = "";
     mensaje.textContent = texto;
     mensaje.style.color = color;
+
 }
 
+// =====================================
+// GENERAR HORARIOS
+// =====================================
+
 function generarHoras() {
+
     const horas = [];
 
-    // Horario de mañana: 09:00 a 14:00
+    // MAÑANA: 09:00 - 14:00
+
     for (let h = 9; h < 14; h++) {
+
         horas.push(
-            String(h).padStart(2, "0") + ":00",
+            String(h).padStart(2, "0") + ":00"
+        );
+
+        horas.push(
             String(h).padStart(2, "0") + ":30"
         );
+
     }
 
-    // Horario de tarde: 16:00 a 22:00
+    // TARDE: 16:00 - 22:00
+
     for (let h = 16; h < 22; h++) {
+
         horas.push(
-            String(h).padStart(2, "0") + ":00",
+            String(h).padStart(2, "0") + ":00"
+        );
+
+        horas.push(
             String(h).padStart(2, "0") + ":30"
         );
+
     }
 
     return horas;
+
 }
+
+// =====================================
+// CARGAR HORAS DISPONIBLES
+// =====================================
 
 async function cargarHoras() {
 
     hora.disabled = true;
 
     hora.innerHTML =
-        '<option value="">Consultando disponibilidad...</option>';
-
-    mostrarMensaje("", "");
+    '<option value="">Consultando disponibilidad...</option>';
 
     if (!fecha.value) {
+
         hora.innerHTML =
-            '<option value="">Selecciona una fecha</option>';
+        '<option value="">Selecciona una fecha</option>';
+
         return;
+
     }
 
     const fechaConsultada = fecha.value;
 
-    const { data, error } = await db.rpc("horas_ocupadas", {
-        p_fecha: fechaConsultada
-    });
+    const { data, error } = await db.rpc(
+        "horas_ocupadas",
+        {
+            p_fecha: fechaConsultada
+        }
+    );
 
     if (error) {
+
         console.error("Error consultando horas:", error);
 
         hora.innerHTML =
-            '<option value="">Error al consultar horas</option>';
+        '<option value="">Error al consultar horas</option>';
 
         mostrarMensaje(
             "No se pudo consultar la disponibilidad. Inténtalo de nuevo.",
@@ -388,10 +479,9 @@ async function cargarHoras() {
         );
 
         return;
+
     }
 
-    // No mostrar resultados de una fecha anterior si el usuario
-    // ha cambiado la fecha mientras se consultaba.
     if (fecha.value !== fechaConsultada) {
         return;
     }
@@ -420,6 +510,7 @@ async function cargarHoras() {
         );
 
         return cita > ahora;
+
     });
 
     hora.innerHTML = "";
@@ -427,98 +518,199 @@ async function cargarHoras() {
     if (horasValidas.length === 0) {
 
         hora.innerHTML =
-            '<option value="">No hay horas disponibles</option>';
+        '<option value="">No hay horas disponibles</option>';
 
-        mostrarMensaje(
-            "No quedan citas disponibles para este día.",
-            "#8b6846"
-        );
+        hora.disabled = true;
 
         return;
+
     }
 
-    hora.add(new Option("Selecciona una hora", ""));
+    hora.add(
+        new Option("Selecciona una hora", "")
+    );
 
     horasValidas.forEach(h => {
+
         hora.add(new Option(h, h));
+
     });
 
     hora.disabled = false;
+
 }
 
-fecha.addEventListener("change", cargarHoras);
+// =====================================
+// CAMBIAR FECHA
+// =====================================
+
+fecha.addEventListener("change", async function() {
+
+    mostrarMensaje("", "");
+
+    await cargarHoras();
+
+});
+
+// =====================================
+// CONFIRMAR RESERVA
+// =====================================
 
 formulario.addEventListener("submit", async function(e) {
 
     e.preventDefault();
 
     if (!fecha.value || !hora.value) {
+
         mostrarMensaje(
             "Selecciona una fecha y una hora.",
             "red"
         );
+
         return;
+
     }
 
-    const nombre = document.getElementById("nombre").value.trim();
-    const telefono = document.getElementById("telefono").value.trim();
+    const nombre =
+    document.getElementById("nombre").value.trim();
 
-    if (!nombre || !telefono) {
-        mostrarMensaje(
-            "Introduce tu nombre y tu teléfono.",
-            "red"
-        );
-        return;
-    }
+    const telefono =
+    document.getElementById("telefono").value.trim();
 
     const fechaReserva = fecha.value;
     const horaReserva = hora.value;
+
+    if (!nombre || !telefono) {
+
+        mostrarMensaje(
+            "Introduce tu nombre y teléfono.",
+            "red"
+        );
+
+        return;
+
+    }
 
     boton.disabled = true;
     boton.textContent = "GUARDANDO RESERVA...";
 
     try {
 
-        const { data, error } = await db.rpc("crear_reserva", {
-            p_nombre: nombre,
-            p_telefono: telefono,
-            p_fecha: fechaReserva,
-            p_hora: horaReserva
-        });
+        // GUARDAR EN SUPABASE
+
+        const { data, error } = await db.rpc(
+            "crear_reserva",
+            {
+                p_nombre: nombre,
+                p_telefono: telefono,
+                p_fecha: fechaReserva,
+                p_hora: horaReserva
+            }
+        );
 
         if (error) {
-            console.error("Error guardando reserva:", error);
+
+            console.error("Error guardando:", error);
 
             mostrarMensaje(
-                "No se pudo completar la reserva. Comprueba los datos e inténtalo de nuevo.",
+                "No se pudo guardar la reserva. Inténtalo de nuevo.",
                 "red"
             );
 
-            await cargarHoras();
             return;
+
         }
+
+        // COMPROBAR RESULTADO
 
         if (data !== true) {
 
             mostrarMensaje(
-                "Lo sentimos, esa hora acaba de ser ocupada. Elige otra.",
+                "Esa hora acaba de ser ocupada. Elige otra.",
                 "red"
             );
 
             await cargarHoras();
+
             return;
+
         }
 
-        mostrarMensaje(
-            "¡Reserva confirmada! Te esperamos en la peluquería.",
-            "#387a43"
+        // FORMATEAR FECHA
+
+        const fechaBonita = new Date(
+            fechaReserva + "T12:00:00"
+        ).toLocaleDateString("es-ES", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+        // MOSTRAR CONFIRMACIÓN
+
+        mensaje.className = "confirmacion";
+
+        mensaje.textContent =
+            "¡RESERVA CONFIRMADA!\n\n" +
+            "Servicio: Corte de pelo\n" +
+            "Fecha: " + fechaBonita + "\n" +
+            "Hora: " + horaReserva + "\n\n" +
+            "Tu cita se ha guardado correctamente. ¡Te esperamos!";
+
+        // LIMPIAR NOMBRE Y TELÉFONO
+
+        document.getElementById("nombre").value = "";
+        document.getElementById("telefono").value = "";
+
+        // MANTENER LA FECHA SELECCIONADA
+        // Y ACTUALIZAR LAS HORAS SIN BORRAR EL MENSAJE
+
+        const { data: ocupadas, error: errorHoras } =
+        await db.rpc(
+            "horas_ocupadas",
+            {
+                p_fecha: fechaReserva
+            }
         );
 
-        formulario.reset();
+        if (!errorHoras && fecha.value === fechaReserva) {
 
-        fecha.value = fechaLocal();
+            const ocupadasSet = new Set(
+                (ocupadas || []).map(item =>
+                    String(item.hora).substring(0, 5)
+                )
+            );
 
-        await cargarHoras();
+            const disponibles = generarHoras().filter(
+                h => !ocupadasSet.has(h)
+            );
+
+            hora.innerHTML = "";
+
+            if (disponibles.length === 0) {
+
+                hora.add(
+                    new Option("No hay horas disponibles", "")
+                );
+
+                hora.disabled = true;
+
+            } else {
+
+                hora.add(
+                    new Option("Selecciona una hora", "")
+                );
+
+                disponibles.forEach(h => {
+                    hora.add(new Option(h, h));
+                });
+
+                hora.disabled = false;
+
+            }
+
+        }
 
     } catch (error) {
 
@@ -532,10 +724,13 @@ formulario.addEventListener("submit", async function(e) {
     } finally {
 
         boton.disabled = false;
+
         boton.textContent = "CONFIRMAR RESERVA";
+
     }
 
 });
+
 </script>
 
 </body>
